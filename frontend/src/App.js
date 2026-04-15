@@ -1,52 +1,671 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
+import {
+  Radar,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  ResponsiveContainer,
+} from "recharts";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Shield, Zap, Target, Radio, ChevronRight } from "lucide-react";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Asset URLs
+const ASSETS = {
+  autobotLogo: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/u5099sv8_Autobot.png",
+  bumblebeeRobot: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/oxqrf8ug_image%20159.png",
+  cybertronCity: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/3jkf56pv_image%20160.png",
+  bumblebeeCar: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/3x38j3b2_image%20163.png",
+  robotSilhouette: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/jpgya720_robot.png",
+};
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+// Character Data
+const CHARACTER_DATA = {
+  codename: "B-127",
+  alias: "Bumblebee",
+  faction: "Autobot",
+  rank: "Scout / Warrior",
+  origin: "Cybertron",
+  height: "5.0 meters",
+  weight: "1.8 metric tons",
+  altMode: "1967 Volkswagen Beetle",
+  bio: `Bumblebee, designated B-127, is one of the most courageous and loyal Autobots to ever emerge from the war-torn planet of Cybertron. Despite his smaller stature compared to other Autobots, Bumblebee has proven time and again that size matters little when it comes to bravery and determination.
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+Originally serving as a scout under Optimus Prime's command, Bumblebee was sent to Earth to establish a base of operations for the Autobots. During his early days on Earth, his voice synthesizer was severely damaged in battle with Blitzwing, forcing him to communicate through radio frequencies and music clips.
+
+Known for his unwavering optimism and fierce protective instincts, Bumblebee has formed deep bonds with human allies, becoming a bridge between the two species. His combat skills, combined with his quick thinking and agility, make him a formidable opponent despite his classification as a scout.`,
+  traits: ["Loyal", "Brave", "Resourceful", "Protective", "Optimistic"],
+  legoParts: 950,
+  legoDimensions: "24cm × 15cm × 12cm",
+};
+
+const SKILL_DATA = [
+  { skill: "Strength", value: 65, fullMark: 100 },
+  { skill: "Intelligence", value: 75, fullMark: 100 },
+  { skill: "Speed", value: 85, fullMark: 100 },
+  { skill: "Firepower", value: 60, fullMark: 100 },
+  { skill: "Endurance", value: 70, fullMark: 100 },
+  { skill: "Courage", value: 95, fullMark: 100 },
+  { skill: "Skill", value: 80, fullMark: 100 },
+];
+
+const COMBAT_RECORD = {
+  missionsCompleted: 247,
+  victoriesInCombat: 189,
+  rescueOperations: 83,
+  yearsActive: "9 million+",
+};
+
+const SPECIFICATIONS = [
+  { name: "Optic Sensors", description: "Advanced targeting system with night vision" },
+  { name: "Arm Cannon", description: "Plasma blaster with variable power settings" },
+  { name: "Chest Plate", description: "Reinforced Cybertronian alloy armor" },
+  { name: "Voice Modulator", description: "Damaged - uses radio frequencies" },
+  { name: "Leg Servos", description: "High-speed locomotion systems" },
+  { name: "Battle Mask", description: "Deployable combat face shield" },
+];
+
+const MISSION_LOG = [
+  { date: "9M BCE", event: "Activated on Cybertron", description: "B-127 came online in Iacon" },
+  { date: "8.5M BCE", event: "Joined Autobot Resistance", description: "Recruited by Optimus Prime" },
+  { date: "4M BCE", event: "Battle of Tyger Pax", description: "Defended the AllSpark against Decepticons" },
+  { date: "1987 CE", event: "Arrived on Earth", description: "Crash-landed in California sector" },
+  { date: "1987 CE", event: "Voice Synthesizer Damaged", description: "Battle with Blitzwing" },
+  { date: "2007 CE", event: "Mission City Battle", description: "Defended Sam Witwicky against Megatron" },
+];
+
+const VOICE_QUOTES = [
+  { source: "The Touch - Stan Bush", quote: "You got the touch! You got the power!" },
+  { source: "Don't You Forget About Me", quote: "Won't you come see about me?" },
+  { source: "Take On Me - a-ha", quote: "I'll be gone in a day or two..." },
+  { source: "Eye of the Tiger", quote: "Rising up, back on the street" },
+  { source: "Never Gonna Give You Up", quote: "Never gonna give you up, never gonna let you down" },
+];
+
+const ALLIES = [
+  { name: "Optimus Prime", role: "Commander", faction: "Autobot" },
+  { name: "Ratchet", role: "Medic", faction: "Autobot" },
+  { name: "Ironhide", role: "Weapons Specialist", faction: "Autobot" },
+];
+
+const ENEMIES = [
+  { name: "Megatron", role: "Decepticon Leader", faction: "Decepticon" },
+  { name: "Starscream", role: "Air Commander", faction: "Decepticon" },
+  { name: "Shockwave", role: "Scientist", faction: "Decepticon" },
+];
+
+// Animation variants
+const fadeInUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 },
+  },
+};
+
+// Animated Section wrapper
+const AnimatedSection = ({ children, className = "" }) => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: "-50px" });
 
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
+    <motion.div
+      ref={ref}
+      initial="hidden"
+      animate={isInView ? "visible" : "hidden"}
+      variants={fadeInUp}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 };
 
+// Top Navigation
+const TopNav = () => (
+  <nav className="fixed top-0 w-full z-50 bg-[#0a0a0f]/80 backdrop-blur-md border-b border-[#FFD700]/30">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="flex items-center justify-between h-16">
+        <div className="font-mono text-[#FFD700] tracking-[0.2em] text-sm uppercase" data-testid="nav-cybertron">
+          Cybertron
+        </div>
+        <img
+          src={ASSETS.autobotLogo}
+          alt="Autobot Logo"
+          className="h-10 w-10 autobot-badge"
+          data-testid="nav-autobot-logo"
+        />
+        <button
+          className="px-6 py-2 bg-[#FFD700] text-[#0a0a0f] font-bold uppercase tracking-wider text-sm clip-chamfer-sm pulse-glow hover:bg-[#F5C500] transition-colors"
+          data-testid="nav-roll-out-btn"
+        >
+          Roll Out
+        </button>
+      </div>
+    </div>
+  </nav>
+);
+
+// Hero Section
+const HeroSection = () => (
+  <section className="relative min-h-screen pt-16 overflow-hidden" data-testid="hero-section">
+    {/* Background */}
+    <div
+      className="absolute inset-0 bg-cover bg-center"
+      style={{ backgroundImage: `url(${ASSETS.cybertronCity})` }}
+    />
+    <div className="absolute inset-0 hero-gradient" />
+    <div className="absolute inset-0 scanlines" />
+
+    {/* Content */}
+    <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center min-h-[80vh]">
+        {/* Identity Card */}
+        <AnimatedSection>
+          <div className="data-card clip-chamfer p-6 card-glow" data-testid="identity-card">
+            <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+              // Identity Record
+            </h3>
+            <div className="space-y-4">
+              <DataRow label="Codename" value={CHARACTER_DATA.codename} />
+              <DataRow label="Alias" value={CHARACTER_DATA.alias} />
+              <div className="flex items-center gap-2">
+                <span className="text-[#8a8a93] font-mono text-xs uppercase tracking-wider w-24">Faction</span>
+                <img src={ASSETS.autobotLogo} alt="Autobot" className="h-5 w-5" />
+                <span className="text-[#e0e0e0]">{CHARACTER_DATA.faction}</span>
+              </div>
+              <DataRow label="Rank" value={CHARACTER_DATA.rank} />
+              <DataRow label="Origin" value={CHARACTER_DATA.origin} />
+            </div>
+          </div>
+        </AnimatedSection>
+
+        {/* Center - Character Render */}
+        <AnimatedSection className="flex justify-center">
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            transition={{ type: "spring", stiffness: 300 }}
+          >
+            <img
+              src={ASSETS.bumblebeeRobot}
+              alt="Bumblebee"
+              className="max-h-[500px] object-contain drop-shadow-[0_0_30px_rgba(255,215,0,0.3)]"
+              data-testid="hero-character-image"
+            />
+          </motion.div>
+        </AnimatedSection>
+
+        {/* Alt Modes Card */}
+        <AnimatedSection>
+          <div className="data-card clip-chamfer p-6 card-glow" data-testid="alt-modes-card">
+            <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+              // Alt Mode
+            </h3>
+            <img
+              src={ASSETS.bumblebeeCar}
+              alt="Vehicle Mode"
+              className="w-full h-48 object-contain mb-4"
+            />
+            <p className="text-center font-mono text-sm text-[#8a8a93]">
+              {CHARACTER_DATA.altMode}
+            </p>
+          </div>
+        </AnimatedSection>
+      </div>
+
+      {/* Character Name Overlay */}
+      <div className="absolute bottom-20 left-0 right-0 text-center">
+        <h1
+          className="text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter uppercase text-[#FFD700] glitch-text"
+          style={{ fontFamily: "Rajdhani, sans-serif" }}
+          data-testid="hero-title"
+        >
+          Bumblebee
+        </h1>
+        <p className="font-mono text-[#8a8a93] tracking-[0.3em] uppercase text-sm mt-2">
+          The Little Autobot Who Could
+        </p>
+      </div>
+    </div>
+  </section>
+);
+
+// Data Row Component
+const DataRow = ({ label, value }) => (
+  <div className="flex items-center gap-2">
+    <span className="text-[#8a8a93] font-mono text-xs uppercase tracking-wider w-24">{label}</span>
+    <span className="text-[#e0e0e0]">{value}</span>
+  </div>
+);
+
+// Bio & Specs Section
+const BioSpecsSection = () => (
+  <section className="py-20 bg-[#0a0a0f]" data-testid="bio-specs-section">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="grid grid-cols-1 lg:grid-cols-3 gap-8"
+      >
+        {/* Bio Column */}
+        <motion.div variants={fadeInUp} className="lg:col-span-1">
+          <div className="data-card clip-chamfer p-6 h-full card-glow" data-testid="bio-card">
+            <h2 className="text-2xl font-bold uppercase text-[#FFD700] mb-4">
+              Personnel File
+            </h2>
+            <p className="text-[#e0e0e0] leading-relaxed text-sm whitespace-pre-line">
+              {CHARACTER_DATA.bio}
+            </p>
+            <div className="mt-6">
+              <h4 className="font-mono text-xs text-[#FFD700] tracking-[0.2em] uppercase mb-3">
+                Core Traits
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {CHARACTER_DATA.traits.map((trait) => (
+                  <span
+                    key={trait}
+                    className="px-3 py-1 bg-[#FFD700]/10 border border-[#FFD700]/30 text-[#FFD700] text-xs font-mono uppercase"
+                  >
+                    {trait}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* LEGO Parts & Dimensions */}
+        <motion.div variants={fadeInUp}>
+          <div className="data-card clip-chamfer p-6 card-glow mb-6" data-testid="lego-card">
+            <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+              // Construction Data
+            </h3>
+            <div className="text-center">
+              <div className="text-5xl font-bold text-[#FFD700] mb-2">
+                {CHARACTER_DATA.legoParts}
+              </div>
+              <p className="font-mono text-xs text-[#8a8a93] uppercase tracking-wider">
+                Total Parts
+              </p>
+            </div>
+          </div>
+          <div className="data-card clip-chamfer p-6 card-glow" data-testid="dimensions-card">
+            <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+              // Dimensions
+            </h3>
+            <div className="space-y-3">
+              <DataRow label="Height" value={CHARACTER_DATA.height} />
+              <DataRow label="Weight" value={CHARACTER_DATA.weight} />
+              <DataRow label="Scale" value={CHARACTER_DATA.legoDimensions} />
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Combat Record */}
+        <motion.div variants={fadeInUp}>
+          <div className="data-card clip-chamfer p-6 h-full card-glow" data-testid="combat-record-card">
+            <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-6">
+              // Combat Record
+            </h3>
+            <div className="space-y-6">
+              <StatDisplay
+                icon={<Target className="w-5 h-5" />}
+                label="Missions Completed"
+                value={COMBAT_RECORD.missionsCompleted}
+              />
+              <StatDisplay
+                icon={<Shield className="w-5 h-5" />}
+                label="Combat Victories"
+                value={COMBAT_RECORD.victoriesInCombat}
+              />
+              <StatDisplay
+                icon={<Zap className="w-5 h-5" />}
+                label="Rescue Operations"
+                value={COMBAT_RECORD.rescueOperations}
+              />
+              <div className="pt-4 border-t border-[#FFD700]/20">
+                <p className="font-mono text-xs text-[#8a8a93] uppercase tracking-wider">
+                  Years Active
+                </p>
+                <p className="text-2xl font-bold text-[#FFD700]">
+                  {COMBAT_RECORD.yearsActive}
+                </p>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </div>
+  </section>
+);
+
+// Stat Display Component
+const StatDisplay = ({ icon, label, value }) => (
+  <div className="flex items-center gap-4">
+    <div className="text-[#FFD700]">{icon}</div>
+    <div className="flex-1">
+      <p className="font-mono text-xs text-[#8a8a93] uppercase tracking-wider">{label}</p>
+      <p className="text-2xl font-bold text-[#e0e0e0]">{value}</p>
+    </div>
+  </div>
+);
+
+// Skills & Specs Section
+const SkillsSpecsSection = () => {
+  const [viewMode, setViewMode] = useState("robot");
+  const [chartAnimated, setChartAnimated] = useState(false);
+  const chartRef = useRef(null);
+  const isChartInView = useInView(chartRef, { once: true });
+
+  useEffect(() => {
+    if (isChartInView) {
+      setChartAnimated(true);
+    }
+  }, [isChartInView]);
+
+  return (
+    <section className="py-20 bg-[#121216]" data-testid="skills-specs-section">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="grid grid-cols-1 lg:grid-cols-3 gap-8"
+        >
+          {/* Skill Matrix */}
+          <motion.div variants={fadeInUp} ref={chartRef}>
+            <div className="data-card clip-chamfer p-6 card-glow" data-testid="skill-matrix-card">
+              <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+                // Skill Matrix
+              </h3>
+              <div className="h-[300px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <RadarChart data={chartAnimated ? SKILL_DATA : SKILL_DATA.map(d => ({ ...d, value: 0 }))}>
+                    <PolarGrid stroke="rgba(255, 215, 0, 0.2)" />
+                    <PolarAngleAxis dataKey="skill" tick={{ fill: "#FFD700", fontSize: 11 }} />
+                    <PolarRadiusAxis
+                      angle={30}
+                      domain={[0, 100]}
+                      tick={{ fill: "#8a8a93" }}
+                      axisLine={false}
+                    />
+                    <Radar
+                      name="Skills"
+                      dataKey="value"
+                      stroke="#FFD700"
+                      fill="rgba(255, 215, 0, 0.4)"
+                      fillOpacity={0.6}
+                      animationDuration={1500}
+                    />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Specifications */}
+          <motion.div variants={fadeInUp}>
+            <div className="data-card clip-chamfer p-6 card-glow" data-testid="specifications-card">
+              <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+                // System Specifications
+              </h3>
+              <div className="space-y-4">
+                {SPECIFICATIONS.map((spec, index) => (
+                  <div key={spec.name} className="relative pl-4 border-l-2 border-[#FFD700]/50">
+                    <h4 className="text-[#FFD700] font-mono text-sm uppercase">{spec.name}</h4>
+                    <p className="text-xs text-[#8a8a93]">{spec.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Vehicle View Toggle */}
+          <motion.div variants={fadeInUp}>
+            <div className="data-card clip-chamfer p-6 card-glow" data-testid="vehicle-view-card">
+              <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+                // Mode Configuration
+              </h3>
+              <div className="flex gap-2 mb-4">
+                <button
+                  onClick={() => setViewMode("robot")}
+                  className={`flex-1 py-2 font-mono text-xs uppercase tracking-wider transition-all clip-chamfer-sm ${
+                    viewMode === "robot"
+                      ? "bg-[#FFD700] text-[#0a0a0f]"
+                      : "bg-[#1a1a24] text-[#8a8a93] hover:text-[#FFD700]"
+                  }`}
+                  data-testid="mode-toggle-robot"
+                >
+                  Robot Mode
+                </button>
+                <button
+                  onClick={() => setViewMode("car")}
+                  className={`flex-1 py-2 font-mono text-xs uppercase tracking-wider transition-all clip-chamfer-sm ${
+                    viewMode === "car"
+                      ? "bg-[#FFD700] text-[#0a0a0f]"
+                      : "bg-[#1a1a24] text-[#8a8a93] hover:text-[#FFD700]"
+                  }`}
+                  data-testid="mode-toggle-car"
+                >
+                  Car Mode
+                </button>
+              </div>
+              <motion.div
+                key={viewMode}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3 }}
+                className="flex justify-center"
+              >
+                <img
+                  src={viewMode === "robot" ? ASSETS.bumblebeeRobot : ASSETS.bumblebeeCar}
+                  alt={viewMode === "robot" ? "Robot Mode" : "Car Mode"}
+                  className="max-h-[250px] object-contain"
+                  data-testid="mode-image"
+                />
+              </motion.div>
+            </div>
+          </motion.div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// Allies & Enemies Section
+const AlliesEnemiesSection = () => (
+  <section className="py-20 bg-[#0a0a0f]" data-testid="allies-enemies-section">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <AnimatedSection>
+        <h2 className="text-3xl font-bold uppercase text-[#FFD700] text-center mb-12">
+          Known Associates
+        </h2>
+      </AnimatedSection>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+        {/* Allies */}
+        <AnimatedSection>
+          <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-6 flex items-center gap-2">
+            <Shield className="w-4 h-4" /> Allies
+          </h3>
+          <div className="grid gap-4">
+            {ALLIES.map((ally) => (
+              <div
+                key={ally.name}
+                className="data-card clip-chamfer-sm p-4 card-glow flex items-center gap-4"
+              >
+                <div className="w-12 h-12 bg-[#FFD700]/20 flex items-center justify-center">
+                  <img src={ASSETS.autobotLogo} alt="Autobot" className="w-8 h-8" />
+                </div>
+                <div>
+                  <h4 className="text-[#e0e0e0] font-bold">{ally.name}</h4>
+                  <p className="text-xs font-mono text-[#8a8a93] uppercase">{ally.role}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </AnimatedSection>
+
+        {/* Enemies */}
+        <AnimatedSection>
+          <h3 className="text-[#6B1F9F] font-mono text-xs tracking-[0.2em] uppercase mb-6 flex items-center gap-2">
+            <Target className="w-4 h-4" /> Enemies
+          </h3>
+          <div className="grid gap-4">
+            {ENEMIES.map((enemy) => (
+              <div
+                key={enemy.name}
+                className="bg-[#121216]/90 backdrop-blur-sm border-l-4 border-l-[#6B1F9F] border-t border-r border-b border-[#6B1F9F]/20 clip-chamfer-sm p-4 card-glow flex items-center gap-4 hover:shadow-[0_0_20px_rgba(107,31,159,0.3)] transition-all"
+              >
+                <div className="w-12 h-12 bg-[#6B1F9F]/20 flex items-center justify-center">
+                  <Target className="w-6 h-6 text-[#6B1F9F]" />
+                </div>
+                <div>
+                  <h4 className="text-[#e0e0e0] font-bold">{enemy.name}</h4>
+                  <p className="text-xs font-mono text-[#8a8a93] uppercase">{enemy.role}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </AnimatedSection>
+      </div>
+    </div>
+  </section>
+);
+
+// Mission Log Section
+const MissionLogSection = () => (
+  <section className="py-20 bg-[#121216]" data-testid="mission-log-section">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <AnimatedSection>
+        <h2 className="text-3xl font-bold uppercase text-[#FFD700] text-center mb-12">
+          Mission Log
+        </h2>
+      </AnimatedSection>
+
+      <div className="max-w-2xl mx-auto">
+        <ScrollArea className="h-[400px] pr-4">
+          <div className="relative pl-8">
+            <div className="timeline-line" />
+            {MISSION_LOG.map((entry, index) => (
+              <AnimatedSection key={index}>
+                <motion.div
+                  className="relative mb-8"
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                  viewport={{ once: true }}
+                >
+                  <div className="timeline-dot clip-chamfer-sm" style={{ top: "4px" }} />
+                  <div className="data-card clip-chamfer-sm p-4 ml-4 card-glow">
+                    <span className="font-mono text-xs text-[#FFD700] tracking-wider">
+                      {entry.date}
+                    </span>
+                    <h4 className="text-[#e0e0e0] font-bold mt-1">{entry.event}</h4>
+                    <p className="text-xs text-[#8a8a93] mt-1">{entry.description}</p>
+                  </div>
+                </motion.div>
+              </AnimatedSection>
+            ))}
+          </div>
+        </ScrollArea>
+      </div>
+    </div>
+  </section>
+);
+
+// Voice Comms Section
+const VoiceCommsSection = () => (
+  <section className="py-20 bg-[#0a0a0f]" data-testid="voice-comms-section">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <AnimatedSection>
+        <h2 className="text-3xl font-bold uppercase text-[#FFD700] text-center mb-4">
+          Voice Communications
+        </h2>
+        <p className="text-center text-[#8a8a93] font-mono text-xs tracking-wider mb-12">
+          // Audio fragments recovered from radio frequencies
+        </p>
+      </AnimatedSection>
+
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+      >
+        {VOICE_QUOTES.map((quote, index) => (
+          <motion.div key={index} variants={fadeInUp}>
+            <div className="data-card clip-chamfer p-6 card-glow quote-card h-full">
+              <div className="flex items-start gap-3">
+                <Radio className="w-5 h-5 text-[#FFD700] flex-shrink-0 mt-1" />
+                <div>
+                  <p className="text-[#e0e0e0] italic mb-3">"{quote.quote}"</p>
+                  <p className="font-mono text-xs text-[#FFD700] tracking-wider">
+                    — {quote.source}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </motion.div>
+    </div>
+  </section>
+);
+
+// Footer
+const Footer = () => (
+  <footer className="py-16 bg-[#0a0a0f] border-t border-[#FFD700]/20" data-testid="footer">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-col items-center">
+        <img
+          src={ASSETS.autobotLogo}
+          alt="Autobot Logo"
+          className="h-20 w-20 mb-6 autobot-badge"
+        />
+        <div className="text-center">
+          <p className="font-mono text-xs text-[#FFD700] tracking-[0.3em] uppercase mb-2">
+            Classified Document
+          </p>
+          <p className="font-mono text-xs text-[#8a8a93] tracking-wider">
+            Autobot Intelligence Division
+          </p>
+          <div className="flex items-center justify-center gap-2 mt-4">
+            <ChevronRight className="w-4 h-4 text-[#FFD700]" />
+            <span className="font-mono text-xs text-[#8a8a93]">
+              Access Level: Prime Directive
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+);
+
+// Main App
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+    <div className="min-h-screen bg-[#0a0a0f]">
+      <TopNav />
+      <HeroSection />
+      <BioSpecsSection />
+      <SkillsSpecsSection />
+      <AlliesEnemiesSection />
+      <MissionLogSection />
+      <VoiceCommsSection />
+      <Footer />
     </div>
   );
 }
