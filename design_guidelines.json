@@ -1,0 +1,110 @@
+{
+  "theme": "dark",
+  "archetype": "Electric & Neon / High-Contrast Tech",
+  "mood": "sci-fi military dossier, classified Autobot intelligence readout",
+  "colors": {
+    "background": "#0a0a0f",
+    "surface": "#121216",
+    "surfaceHighlight": "#1a1a24",
+    "primary": "#FFD700",
+    "primaryHover": "#F5C500",
+    "textMain": "#e0e0e0",
+    "textMuted": "#8a8a93",
+    "border": "rgba(255, 215, 0, 0.2)",
+    "glow": "rgba(255, 215, 0, 0.15)",
+    "decepticonPurple": "#6B1F9F"
+  },
+  "typography": {
+    "headings": "Rajdhani, sans-serif",
+    "body": "Chivo, sans-serif",
+    "mono": "Share Tech Mono, monospace",
+    "hierarchy": {
+      "h1": "text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter uppercase",
+      "h2": "text-3xl md:text-4xl font-bold tracking-tight uppercase text-primary",
+      "h3": "text-xl md:text-2xl font-bold uppercase",
+      "body": "text-base leading-relaxed text-textMain",
+      "overline": "text-xs md:text-sm uppercase tracking-[0.2em] font-mono text-primary"
+    }
+  },
+  "layout_and_spacing": {
+    "grid_system": "Bento Grid protocol for data panels; asymmetric overlaps for hero.",
+    "panel_style": "Angular and sharp. Use CSS clip-path for chamfered corners: `clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px)`. Do NOT use rounded corners (rounded-none).",
+    "padding": "Generous internal padding for cards (p-6 or p-8).",
+    "borders": "1px solid border with subtle yellow glow. Active/hover elements get increased border opacity and shadow glow."
+  },
+  "components": {
+    "top_nav": {
+      "style": "Glassmorphism with sharp bottom border",
+      "classes": "fixed top-0 w-full z-50 bg-[#0a0a0f]/80 backdrop-blur-md border-b border-[#FFD700]/30",
+      "cta_button": "Pulse animation, sharp corners, solid primary color or outlined with intense glow."
+    },
+    "hero_section": {
+      "background": "Cybertron city image with a heavy dark gradient overlay (bg-black/70 to bottom).",
+      "layout": "3-column CSS grid. Left: Identity Data, Center: Bumblebee render, Right: Alt Modes.",
+      "title": "Glitch effect CSS animation on 'BUMBLEBEE' text overlay. Positioned absolute bottom center or behind the robot render."
+    },
+    "data_cards": {
+      "style": "Military dossier panels.",
+      "background": "bg-[#121216]/90 backdrop-blur-sm",
+      "borders": "border-l-4 border-l-primary border-t border-r border-b border-[#FFD700]/20",
+      "hover": "hover:shadow-[0_0_20px_rgba(255,215,0,0.3)] transition-all duration-300"
+    },
+    "skill_radar_chart": {
+      "library": "Recharts",
+      "colors": {
+        "grid": "rgba(255, 215, 0, 0.2)",
+        "polygon_fill": "rgba(255, 215, 0, 0.4)",
+        "polygon_stroke": "#FFD700",
+        "text": "#FFD700"
+      }
+    },
+    "mission_timeline": {
+      "style": "Vertical line on left, glowing dots for nodes. Font-mono for dates."
+    }
+  },
+  "animations": {
+    "entrance": "Framer Motion: fade-in and slide-up (y: 20 -> 0) with staggered delays for grid items.",
+    "hover_glow": "Scale up slightly (scale: 1.02) and intensify box-shadow.",
+    "scanline": "CSS animated background linear gradient or repeating lines overlay with pointer-events-none."
+  },
+  "images": {
+    "autobot_logo": {
+      "url": "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/u5099sv8_Autobot.png",
+      "usage": "Top Nav center, Footer, background watermarks."
+    },
+    "bumblebee_robot": {
+      "url": "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/oxqrf8ug_image%20159.png",
+      "usage": "Center of Hero Section, Default state for Vehicle View toggle."
+    },
+    "cybertron_city": {
+      "url": "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/3jkf56pv_image%20160.png",
+      "usage": "Hero Section background, heavily dimmed."
+    },
+    "bumblebee_car": {
+      "url": "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/3x38j3b2_image%20163.png",
+      "usage": "Alt Modes card, Toggled state for Vehicle View."
+    },
+    "robot_silhouette": {
+      "url": "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/jpgya720_robot.png",
+      "usage": "Specifications Labeled Diagram base image."
+    },
+    "optimus_prime_avatar": {
+      "url": "https://images.unsplash.com/photo-1771503735122-22405ba958f9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwzfHxzY2ktZmklMjByb2JvdCUyMGZhY2V8ZW58MHx8fHwxNzc2MjI3MjI0fDA&ixlib=rb-4.1.0&q=85",
+      "usage": "Allies & Enemies card (Optimus Prime placeholder)."
+    },
+    "megatron_avatar": {
+      "url": "https://images.unsplash.com/photo-1750096319146-6310519b5af2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwxfHxzY2ktZmklMjByb2JvdCUyMGZhY2V8ZW58MHx8fHwxNzc2MjI3MjI0fDA&ixlib=rb-4.1.0&q=85",
+      "usage": "Allies & Enemies card (Megatron placeholder)."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the dark sci-fi military dossier mood. Avoid rounded corners entirely; use sharp edges and clip-path polygons for chamfered corners.",
+    "Use Rajdhani for main headings, Chivo for body text, and Share Tech Mono for labels, metrics, and data readouts. Ensure these fonts are imported from Google Fonts.",
+    "Implement the layout precisely with standard React, Tailwind CSS, and Framer Motion for section transitions. Make sure everything aligns with the provided B-127 Bumblebee theme.",
+    "Use the exact provided asset URLs for the main imagery.",
+    "For the Skill Radar Chart, use Recharts. Add dummy stats suitable for Bumblebee (e.g. Courage: 90, Speed: 80, Firepower: 65, etc.). Ensure chart lines are colored with the primary yellow.",
+    "Add 'data-testid' attributes to all interactive elements (buttons, toggles, form elements if any).",
+    "Ensure 'BUMBLEBEE' hero text uses a glitch effect animation in CSS or Framer Motion.",
+    "Build a mode toggle button that switches between Bumblebee's Robot Mode and Car Mode images."
+  ]
+}
