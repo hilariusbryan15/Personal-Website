@@ -16,6 +16,7 @@ import { Shield, Zap, Target, Radio, ChevronRight } from "lucide-react";
 // Asset URLs
 const ASSETS = {
   autobotLogo: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/u5099sv8_Autobot.png",
+  decepticonLogo: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/ilxdr27l_Decepticon_Logo_PNG%285%29.png",
   bumblebeeRobot: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/oxqrf8ug_image%20159.png",
   cybertronCity: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/3jkf56pv_image%20160.png",
   bumblebeeCar: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/3x38j3b2_image%20163.png",
@@ -43,13 +44,14 @@ Known for his unwavering optimism and fierce protective instincts, Bumblebee has
 };
 
 const SKILL_DATA = [
-  { skill: "Strength", value: 65, fullMark: 100 },
-  { skill: "Intelligence", value: 75, fullMark: 100 },
-  { skill: "Speed", value: 85, fullMark: 100 },
-  { skill: "Firepower", value: 60, fullMark: 100 },
-  { skill: "Endurance", value: 70, fullMark: 100 },
-  { skill: "Courage", value: 95, fullMark: 100 },
-  { skill: "Skill", value: 80, fullMark: 100 },
+  { skill: "Strength", value: 5, fullMark: 10 },
+  { skill: "Intelligence", value: 8, fullMark: 10 },
+  { skill: "Speed", value: 7, fullMark: 10 },
+  { skill: "Endurance", value: 6, fullMark: 10 },
+  { skill: "Rank", value: 7, fullMark: 10 },
+  { skill: "Courage", value: 10, fullMark: 10 },
+  { skill: "Firepower", value: 3, fullMark: 10 },
+  { skill: "Skill", value: 6, fullMark: 10 },
 ];
 
 const COMBAT_RECORD = {
@@ -156,7 +158,7 @@ const TopNav = () => (
 
 // Hero Section
 const HeroSection = () => (
-  <section className="relative min-h-screen pt-16 overflow-hidden" data-testid="hero-section">
+  <section className="relative min-h-screen pt-16 overflow-hidden retro-grid" data-testid="hero-section">
     {/* Background */}
     <div
       className="absolute inset-0 bg-cover bg-center"
@@ -171,14 +173,14 @@ const HeroSection = () => (
         {/* Identity Card */}
         <AnimatedSection>
           <div className="data-card clip-chamfer p-6 card-glow" data-testid="identity-card">
-            <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+            <h3 className="text-[#FFD700] text-xs tracking-[0.2em] uppercase mb-4">
               // Identity Record
             </h3>
             <div className="space-y-4">
               <DataRow label="Codename" value={CHARACTER_DATA.codename} />
               <DataRow label="Alias" value={CHARACTER_DATA.alias} />
               <div className="flex items-center gap-2">
-                <span className="text-[#8a8a93] font-mono text-xs uppercase tracking-wider w-24">Faction</span>
+                <span className="text-[#8a8a93] text-xs uppercase tracking-wider w-24">Faction</span>
                 <img src={ASSETS.autobotLogo} alt="Autobot" className="h-5 w-5" />
                 <span className="text-[#e0e0e0]">{CHARACTER_DATA.faction}</span>
               </div>
@@ -206,7 +208,7 @@ const HeroSection = () => (
         {/* Alt Modes Card */}
         <AnimatedSection>
           <div className="data-card clip-chamfer p-6 card-glow" data-testid="alt-modes-card">
-            <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+            <h3 className="text-[#FFD700] text-xs tracking-[0.2em] uppercase mb-4">
               // Alt Mode
             </h3>
             <img
@@ -214,23 +216,27 @@ const HeroSection = () => (
               alt="Vehicle Mode"
               className="w-full h-48 object-contain mb-4"
             />
-            <p className="text-center font-mono text-sm text-[#8a8a93]">
+            <p className="text-center text-sm text-[#8a8a93]">
               {CHARACTER_DATA.altMode}
             </p>
           </div>
         </AnimatedSection>
       </div>
 
-      {/* Character Name Overlay */}
+      {/* Character Name Overlay with Exclusion Effect */}
       <div className="absolute bottom-20 left-0 right-0 text-center">
         <h1
-          className="text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter uppercase text-[#FFD700] glitch-text"
-          style={{ fontFamily: "Rajdhani, sans-serif" }}
+          className="text-6xl md:text-8xl lg:text-9xl font-black tracking-tighter uppercase glitch-text"
+          style={{ 
+            fontFamily: "Orbitron, sans-serif",
+            mixBlendMode: "exclusion",
+            color: "white"
+          }}
           data-testid="hero-title"
         >
           Bumblebee
         </h1>
-        <p className="font-mono text-[#8a8a93] tracking-[0.3em] uppercase text-sm mt-2">
+        <p className="text-[#8a8a93] tracking-[0.3em] uppercase text-sm mt-2">
           The Little Autobot Who Could
         </p>
       </div>
@@ -241,15 +247,15 @@ const HeroSection = () => (
 // Data Row Component
 const DataRow = ({ label, value }) => (
   <div className="flex items-center gap-2">
-    <span className="text-[#8a8a93] font-mono text-xs uppercase tracking-wider w-24">{label}</span>
+    <span className="text-[#8a8a93] text-xs uppercase tracking-wider w-24">{label}</span>
     <span className="text-[#e0e0e0]">{value}</span>
   </div>
 );
 
 // Bio & Specs Section
 const BioSpecsSection = () => (
-  <section className="py-20 bg-[#0a0a0f]" data-testid="bio-specs-section">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <section className="py-20 bg-[#0a0a0f] retro-grid" data-testid="bio-specs-section">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <motion.div
         variants={staggerContainer}
         initial="hidden"
@@ -267,14 +273,14 @@ const BioSpecsSection = () => (
               {CHARACTER_DATA.bio}
             </p>
             <div className="mt-6">
-              <h4 className="font-mono text-xs text-[#FFD700] tracking-[0.2em] uppercase mb-3">
+              <h4 className="text-xs text-[#FFD700] tracking-[0.2em] uppercase mb-3">
                 Core Traits
               </h4>
               <div className="flex flex-wrap gap-2">
                 {CHARACTER_DATA.traits.map((trait) => (
                   <span
                     key={trait}
-                    className="px-3 py-1 bg-[#FFD700]/10 border border-[#FFD700]/30 text-[#FFD700] text-xs font-mono uppercase"
+                    className="px-3 py-1 bg-[#FFD700]/10 border border-[#FFD700]/30 text-[#FFD700] text-xs uppercase"
                   >
                     {trait}
                   </span>
@@ -287,20 +293,20 @@ const BioSpecsSection = () => (
         {/* LEGO Parts & Dimensions */}
         <motion.div variants={fadeInUp}>
           <div className="data-card clip-chamfer p-6 card-glow mb-6" data-testid="lego-card">
-            <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+            <h3 className="text-[#FFD700] text-xs tracking-[0.2em] uppercase mb-4">
               // Construction Data
             </h3>
             <div className="text-center">
               <div className="text-5xl font-bold text-[#FFD700] mb-2">
                 {CHARACTER_DATA.legoParts}
               </div>
-              <p className="font-mono text-xs text-[#8a8a93] uppercase tracking-wider">
+              <p className="text-xs text-[#8a8a93] uppercase tracking-wider">
                 Total Parts
               </p>
             </div>
           </div>
           <div className="data-card clip-chamfer p-6 card-glow" data-testid="dimensions-card">
-            <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+            <h3 className="text-[#FFD700] text-xs tracking-[0.2em] uppercase mb-4">
               // Dimensions
             </h3>
             <div className="space-y-3">
@@ -314,7 +320,7 @@ const BioSpecsSection = () => (
         {/* Combat Record */}
         <motion.div variants={fadeInUp}>
           <div className="data-card clip-chamfer p-6 h-full card-glow" data-testid="combat-record-card">
-            <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-6">
+            <h3 className="text-[#FFD700] text-xs tracking-[0.2em] uppercase mb-6">
               // Combat Record
             </h3>
             <div className="space-y-6">
@@ -334,7 +340,7 @@ const BioSpecsSection = () => (
                 value={COMBAT_RECORD.rescueOperations}
               />
               <div className="pt-4 border-t border-[#FFD700]/20">
-                <p className="font-mono text-xs text-[#8a8a93] uppercase tracking-wider">
+                <p className="text-xs text-[#8a8a93] uppercase tracking-wider">
                   Years Active
                 </p>
                 <p className="text-2xl font-bold text-[#FFD700]">
@@ -354,7 +360,7 @@ const StatDisplay = ({ icon, label, value }) => (
   <div className="flex items-center gap-4">
     <div className="text-[#FFD700]">{icon}</div>
     <div className="flex-1">
-      <p className="font-mono text-xs text-[#8a8a93] uppercase tracking-wider">{label}</p>
+      <p className="text-xs text-[#8a8a93] uppercase tracking-wider">{label}</p>
       <p className="text-2xl font-bold text-[#e0e0e0]">{value}</p>
     </div>
   </div>
@@ -369,13 +375,13 @@ const SkillsSpecsSection = () => {
 
   useEffect(() => {
     if (isChartInView) {
-      setChartAnimated(true);
+      setTimeout(() => setChartAnimated(true), 100);
     }
   }, [isChartInView]);
 
   return (
-    <section className="py-20 bg-[#121216]" data-testid="skills-specs-section">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-20 bg-[#121216] retro-grid" data-testid="skills-specs-section">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <motion.div
           variants={staggerContainer}
           initial="hidden"
@@ -386,26 +392,35 @@ const SkillsSpecsSection = () => {
           {/* Skill Matrix */}
           <motion.div variants={fadeInUp} ref={chartRef}>
             <div className="data-card clip-chamfer p-6 card-glow" data-testid="skill-matrix-card">
-              <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+              <h3 className="text-[#FFD700] text-xs tracking-[0.2em] uppercase mb-4">
                 // Skill Matrix
               </h3>
-              <div className="h-[300px]">
+              <div className="h-[350px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={chartAnimated ? SKILL_DATA : SKILL_DATA.map(d => ({ ...d, value: 0 }))}>
-                    <PolarGrid stroke="rgba(255, 215, 0, 0.2)" />
-                    <PolarAngleAxis dataKey="skill" tick={{ fill: "#FFD700", fontSize: 11 }} />
+                  <RadarChart 
+                    cx="50%" 
+                    cy="50%" 
+                    outerRadius="70%" 
+                    data={chartAnimated ? SKILL_DATA : SKILL_DATA.map(d => ({ ...d, value: 0 }))}
+                  >
+                    <PolarGrid stroke="rgba(255, 255, 255, 0.15)" />
+                    <PolarAngleAxis 
+                      dataKey="skill" 
+                      tick={{ fill: "#ffffff", fontSize: 11, fontFamily: "Orbitron" }} 
+                    />
                     <PolarRadiusAxis
-                      angle={30}
-                      domain={[0, 100]}
-                      tick={{ fill: "#8a8a93" }}
+                      angle={90}
+                      domain={[0, 10]}
+                      tick={{ fill: "#8a8a93", fontSize: 10 }}
                       axisLine={false}
+                      tickCount={6}
                     />
                     <Radar
                       name="Skills"
                       dataKey="value"
-                      stroke="#FFD700"
-                      fill="rgba(255, 215, 0, 0.4)"
-                      fillOpacity={0.6}
+                      stroke="#C9B037"
+                      fill="#C9B037"
+                      fillOpacity={0.7}
                       animationDuration={1500}
                     />
                   </RadarChart>
@@ -417,13 +432,13 @@ const SkillsSpecsSection = () => {
           {/* Specifications */}
           <motion.div variants={fadeInUp}>
             <div className="data-card clip-chamfer p-6 card-glow" data-testid="specifications-card">
-              <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+              <h3 className="text-[#FFD700] text-xs tracking-[0.2em] uppercase mb-4">
                 // System Specifications
               </h3>
               <div className="space-y-4">
                 {SPECIFICATIONS.map((spec, index) => (
                   <div key={spec.name} className="relative pl-4 border-l-2 border-[#FFD700]/50">
-                    <h4 className="text-[#FFD700] font-mono text-sm uppercase">{spec.name}</h4>
+                    <h4 className="text-[#FFD700] text-sm uppercase">{spec.name}</h4>
                     <p className="text-xs text-[#8a8a93]">{spec.description}</p>
                   </div>
                 ))}
@@ -434,13 +449,13 @@ const SkillsSpecsSection = () => {
           {/* Vehicle View Toggle */}
           <motion.div variants={fadeInUp}>
             <div className="data-card clip-chamfer p-6 card-glow" data-testid="vehicle-view-card">
-              <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-4">
+              <h3 className="text-[#FFD700] text-xs tracking-[0.2em] uppercase mb-4">
                 // Mode Configuration
               </h3>
               <div className="flex gap-2 mb-4">
                 <button
                   onClick={() => setViewMode("robot")}
-                  className={`flex-1 py-2 font-mono text-xs uppercase tracking-wider transition-all clip-chamfer-sm ${
+                  className={`flex-1 py-2 text-xs uppercase tracking-wider transition-all clip-chamfer-sm ${
                     viewMode === "robot"
                       ? "bg-[#FFD700] text-[#0a0a0f]"
                       : "bg-[#1a1a24] text-[#8a8a93] hover:text-[#FFD700]"
@@ -451,7 +466,7 @@ const SkillsSpecsSection = () => {
                 </button>
                 <button
                   onClick={() => setViewMode("car")}
-                  className={`flex-1 py-2 font-mono text-xs uppercase tracking-wider transition-all clip-chamfer-sm ${
+                  className={`flex-1 py-2 text-xs uppercase tracking-wider transition-all clip-chamfer-sm ${
                     viewMode === "car"
                       ? "bg-[#FFD700] text-[#0a0a0f]"
                       : "bg-[#1a1a24] text-[#8a8a93] hover:text-[#FFD700]"
@@ -485,8 +500,8 @@ const SkillsSpecsSection = () => {
 
 // Allies & Enemies Section
 const AlliesEnemiesSection = () => (
-  <section className="py-20 bg-[#0a0a0f]" data-testid="allies-enemies-section">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <section className="py-20 bg-[#0a0a0f] retro-grid" data-testid="allies-enemies-section">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <AnimatedSection>
         <h2 className="text-3xl font-bold uppercase text-[#FFD700] text-center mb-12">
           Known Associates
@@ -496,7 +511,7 @@ const AlliesEnemiesSection = () => (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
         {/* Allies */}
         <AnimatedSection>
-          <h3 className="text-[#FFD700] font-mono text-xs tracking-[0.2em] uppercase mb-6 flex items-center gap-2">
+          <h3 className="text-[#FFD700] text-xs tracking-[0.2em] uppercase mb-6 flex items-center gap-2">
             <Shield className="w-4 h-4" /> Allies
           </h3>
           <div className="grid gap-4">
@@ -510,7 +525,7 @@ const AlliesEnemiesSection = () => (
                 </div>
                 <div>
                   <h4 className="text-[#e0e0e0] font-bold">{ally.name}</h4>
-                  <p className="text-xs font-mono text-[#8a8a93] uppercase">{ally.role}</p>
+                  <p className="text-xs text-[#8a8a93] uppercase">{ally.role}</p>
                 </div>
               </div>
             ))}
@@ -519,7 +534,7 @@ const AlliesEnemiesSection = () => (
 
         {/* Enemies */}
         <AnimatedSection>
-          <h3 className="text-[#6B1F9F] font-mono text-xs tracking-[0.2em] uppercase mb-6 flex items-center gap-2">
+          <h3 className="text-[#6B1F9F] text-xs tracking-[0.2em] uppercase mb-6 flex items-center gap-2">
             <Target className="w-4 h-4" /> Enemies
           </h3>
           <div className="grid gap-4">
@@ -529,11 +544,11 @@ const AlliesEnemiesSection = () => (
                 className="bg-[#121216]/90 backdrop-blur-sm border-l-4 border-l-[#6B1F9F] border-t border-r border-b border-[#6B1F9F]/20 clip-chamfer-sm p-4 card-glow flex items-center gap-4 hover:shadow-[0_0_20px_rgba(107,31,159,0.3)] transition-all"
               >
                 <div className="w-12 h-12 bg-[#6B1F9F]/20 flex items-center justify-center">
-                  <Target className="w-6 h-6 text-[#6B1F9F]" />
+                  <img src={ASSETS.decepticonLogo} alt="Decepticon" className="w-8 h-8" />
                 </div>
                 <div>
                   <h4 className="text-[#e0e0e0] font-bold">{enemy.name}</h4>
-                  <p className="text-xs font-mono text-[#8a8a93] uppercase">{enemy.role}</p>
+                  <p className="text-xs text-[#8a8a93] uppercase">{enemy.role}</p>
                 </div>
               </div>
             ))}
@@ -546,8 +561,8 @@ const AlliesEnemiesSection = () => (
 
 // Mission Log Section
 const MissionLogSection = () => (
-  <section className="py-20 bg-[#121216]" data-testid="mission-log-section">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <section className="py-20 bg-[#121216] retro-grid" data-testid="mission-log-section">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <AnimatedSection>
         <h2 className="text-3xl font-bold uppercase text-[#FFD700] text-center mb-12">
           Mission Log
@@ -569,7 +584,7 @@ const MissionLogSection = () => (
                 >
                   <div className="timeline-dot clip-chamfer-sm" style={{ top: "4px" }} />
                   <div className="data-card clip-chamfer-sm p-4 ml-4 card-glow">
-                    <span className="font-mono text-xs text-[#FFD700] tracking-wider">
+                    <span className="text-xs text-[#FFD700] tracking-wider">
                       {entry.date}
                     </span>
                     <h4 className="text-[#e0e0e0] font-bold mt-1">{entry.event}</h4>
@@ -587,13 +602,13 @@ const MissionLogSection = () => (
 
 // Voice Comms Section
 const VoiceCommsSection = () => (
-  <section className="py-20 bg-[#0a0a0f]" data-testid="voice-comms-section">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <section className="py-20 bg-[#0a0a0f] retro-grid" data-testid="voice-comms-section">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <AnimatedSection>
         <h2 className="text-3xl font-bold uppercase text-[#FFD700] text-center mb-4">
           Voice Communications
         </h2>
-        <p className="text-center text-[#8a8a93] font-mono text-xs tracking-wider mb-12">
+        <p className="text-center text-[#8a8a93] text-xs tracking-wider mb-12">
           // Audio fragments recovered from radio frequencies
         </p>
       </AnimatedSection>
@@ -612,7 +627,7 @@ const VoiceCommsSection = () => (
                 <Radio className="w-5 h-5 text-[#FFD700] flex-shrink-0 mt-1" />
                 <div>
                   <p className="text-[#e0e0e0] italic mb-3">"{quote.quote}"</p>
-                  <p className="font-mono text-xs text-[#FFD700] tracking-wider">
+                  <p className="text-xs text-[#FFD700] tracking-wider">
                     — {quote.source}
                   </p>
                 </div>
@@ -627,8 +642,8 @@ const VoiceCommsSection = () => (
 
 // Footer
 const Footer = () => (
-  <footer className="py-16 bg-[#0a0a0f] border-t border-[#FFD700]/20" data-testid="footer">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <footer className="py-16 bg-[#0a0a0f] border-t border-[#FFD700]/20 retro-grid" data-testid="footer">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <div className="flex flex-col items-center">
         <img
           src={ASSETS.autobotLogo}
@@ -636,15 +651,15 @@ const Footer = () => (
           className="h-20 w-20 mb-6 autobot-badge"
         />
         <div className="text-center">
-          <p className="font-mono text-xs text-[#FFD700] tracking-[0.3em] uppercase mb-2">
+          <p className="text-xs text-[#FFD700] tracking-[0.3em] uppercase mb-2">
             Classified Document
           </p>
-          <p className="font-mono text-xs text-[#8a8a93] tracking-wider">
+          <p className="text-xs text-[#8a8a93] tracking-wider">
             Autobot Intelligence Division
           </p>
           <div className="flex items-center justify-center gap-2 mt-4">
             <ChevronRight className="w-4 h-4 text-[#FFD700]" />
-            <span className="font-mono text-xs text-[#8a8a93]">
+            <span className="text-xs text-[#8a8a93]">
               Access Level: Prime Directive
             </span>
           </div>

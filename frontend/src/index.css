@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Chivo:wght@300;400;500;700&family=Share+Tech+Mono&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
 :root {
   --background: #0a0a0f;
@@ -28,7 +28,7 @@ html {
 }
 
 body {
-  font-family: 'Chivo', sans-serif;
+  font-family: 'Orbitron', sans-serif;
   background-color: var(--background);
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
@@ -37,12 +37,38 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Rajdhani', sans-serif;
+  font-family: 'Orbitron', sans-serif;
   font-weight: 700;
 }
 
 .font-mono {
-  font-family: 'Share Tech Mono', monospace;
+  font-family: 'Orbitron', monospace;
+}
+
+/* Retro Grid Background */
+.retro-grid {
+  position: relative;
+}
+
+.retro-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(255, 215, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 215, 0, 0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Text Exclusion Effect */
+.text-exclusion {
+  mix-blend-mode: exclusion;
+  background: white;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 /* Chamfered corner clip path */
