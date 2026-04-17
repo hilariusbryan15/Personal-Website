@@ -29,6 +29,7 @@ const ASSETS = {
   audio1: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/80ukfw3t_bumblebee-is-a-brave-soldier-this-is-what-he-would-want.mp3",
   audio2: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/76ssuumw_bumblebee-hurry-it-s-gonna-blow.mp3",
   audio3: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/t7xpln0e_i-am-bumblebee-your-oldest-friend.mp3",
+  audio4: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/dr5zen1f_i-m-trying-my-best-the-tower-is-interfering-with-my-capabilities.mp3",
 };
 
 // Product Showcase Data
@@ -113,6 +114,7 @@ const VOICE_QUOTES = [
   { source: "Optimus Prime", quote: "Bumblebee is a brave soldier. This is what he would want.", audioKey: "audio1" },
   { source: "Bumblebee", quote: "Hurry, it's gonna blow!", audioKey: "audio2" },
   { source: "Bumblebee", quote: "I am Bumblebee, your oldest friend.", audioKey: "audio3" },
+  { source: "Bumblebee", quote: "I'm trying my best. The tower is interfering with my capabilities.", audioKey: "audio4" },
 ];
 
 const ALLIES = [
@@ -745,7 +747,7 @@ const VoiceCommsSection = () => {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto"
+          className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto"
         >
           {VOICE_QUOTES.map((quote, index) => (
             <motion.div key={index} variants={fadeInUp}>
