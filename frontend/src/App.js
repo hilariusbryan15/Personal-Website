@@ -21,7 +21,33 @@ const ASSETS = {
   cybertronCity: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/3jkf56pv_image%20160.png",
   bumblebeeCar: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/3x38j3b2_image%20163.png",
   robotSilhouette: "https://customer-assets.emergentagent.com/job_34c59bea-2bbe-41cb-8c35-9b27cd9d4eaf/artifacts/jpgya720_robot.png",
+  // Real-life product showcase images
+  showcase1: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/3f5l87fu_WhatsApp%20Image%202026-04-17%20at%2010.41.42%20%281%29.jpeg",
+  showcase2: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/ozv4sbu8_WhatsApp%20Image%202026-04-17%20at%2010.41.42.jpeg",
+  showcase3: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/ce3rnkxs_WhatsApp%20Image%202026-04-17%20at%2010.41.43.jpeg",
 };
+
+// Product Showcase Data
+const SHOWCASE_DATA = [
+  {
+    image: "showcase1",
+    title: "Urban Reconnaissance",
+    description: "Field-tested in Earth's metropolitan sectors. B-127 maintains vigilant watch over human territories.",
+    tag: "// Field Operation 001"
+  },
+  {
+    image: "showcase2", 
+    title: "Combat Ready",
+    description: "Armed and operational. Autobot scout standing by for deployment against Decepticon threats.",
+    tag: "// Field Operation 002"
+  },
+  {
+    image: "showcase3",
+    title: "Collection Archive",
+    description: "Official LEGO Transformers set documented. 950 pieces of precision-engineered Cybertronian tech.",
+    tag: "// Archive Record 003"
+  }
+];
 
 // Character Data
 const CHARACTER_DATA = {
@@ -190,7 +216,7 @@ const HeroSection = () => (
           </div>
         </AnimatedSection>
 
-        {/* Center - Character Render */}
+        {/* Center - Character Render - 25% larger */}
         <AnimatedSection className="flex justify-center">
           <motion.div
             whileHover={{ scale: 1.02 }}
@@ -199,7 +225,7 @@ const HeroSection = () => (
             <img
               src={ASSETS.bumblebeeRobot}
               alt="Bumblebee"
-              className="max-h-[500px] object-contain drop-shadow-[0_0_30px_rgba(255,215,0,0.3)]"
+              className="max-h-[625px] object-contain drop-shadow-[0_0_30px_rgba(255,215,0,0.3)]"
               data-testid="hero-character-image"
             />
           </motion.div>
@@ -269,7 +295,7 @@ const BioSpecsSection = () => (
             <h2 className="text-2xl font-bold uppercase text-[#FFD700] mb-4">
               Personnel File
             </h2>
-            <p className="text-[#e0e0e0] leading-relaxed text-sm whitespace-pre-line">
+            <p className="text-[#e0e0e0] leading-relaxed text-sm whitespace-pre-line font-medium">
               {CHARACTER_DATA.bio}
             </p>
             <div className="mt-6">
@@ -559,6 +585,56 @@ const AlliesEnemiesSection = () => (
   </section>
 );
 
+// Product Showcase Section
+const ProductShowcaseSection = () => (
+  <section className="py-20 bg-[#121216] retro-grid" data-testid="product-showcase-section">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <AnimatedSection>
+        <h2 className="text-3xl font-bold uppercase text-[#FFD700] text-center mb-4">
+          Field Documentation
+        </h2>
+        <p className="text-center text-[#8a8a93] text-xs tracking-wider mb-12">
+          // Visual records captured during Earth reconnaissance missions
+        </p>
+      </AnimatedSection>
+
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="grid grid-cols-1 md:grid-cols-3 gap-8"
+      >
+        {SHOWCASE_DATA.map((item, index) => (
+          <motion.div key={index} variants={fadeInUp}>
+            <div className="data-card clip-chamfer overflow-hidden card-glow group" data-testid={`showcase-card-${index}`}>
+              <div className="relative overflow-hidden">
+                <img
+                  src={ASSETS[item.image]}
+                  alt={item.title}
+                  className="w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f] via-transparent to-transparent" />
+                <span className="absolute top-4 left-4 text-[#FFD700] text-xs tracking-wider">
+                  {item.tag}
+                </span>
+              </div>
+              <div className="p-6">
+                <h3 className="text-xl font-bold text-[#FFD700] uppercase mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-[#8a8a93] font-medium leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        ))}
+      </motion.div>
+    </div>
+  </section>
+);
+
 // Mission Log Section
 const MissionLogSection = () => (
   <section className="py-20 bg-[#121216] retro-grid" data-testid="mission-log-section">
@@ -677,6 +753,7 @@ function App() {
       <HeroSection />
       <BioSpecsSection />
       <SkillsSpecsSection />
+      <ProductShowcaseSection />
       <AlliesEnemiesSection />
       <MissionLogSection />
       <VoiceCommsSection />
