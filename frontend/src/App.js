@@ -25,8 +25,10 @@ const ASSETS = {
   showcase1: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/3f5l87fu_WhatsApp%20Image%202026-04-17%20at%2010.41.42%20%281%29.jpeg",
   showcase2: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/ozv4sbu8_WhatsApp%20Image%202026-04-17%20at%2010.41.42.jpeg",
   showcase3: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/ce3rnkxs_WhatsApp%20Image%202026-04-17%20at%2010.41.43.jpeg",
-  // Audio
-  bumblebeeAudio: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/55h0h36i_bumblebee-is-a-brave-soldier-this-is-what-he-would-want.mp3",
+  // Audio files
+  audio1: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/80ukfw3t_bumblebee-is-a-brave-soldier-this-is-what-he-would-want.mp3",
+  audio2: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/76ssuumw_bumblebee-hurry-it-s-gonna-blow.mp3",
+  audio3: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/t7xpln0e_i-am-bumblebee-your-oldest-friend.mp3",
 };
 
 // Product Showcase Data
@@ -108,11 +110,9 @@ const MISSION_LOG = [
 ];
 
 const VOICE_QUOTES = [
-  { source: "Optimus Prime", quote: "Bumblebee is a brave soldier. This is what he would want.", hasAudio: true },
-  { source: "The Touch - Stan Bush", quote: "You got the touch! You got the power!", hasAudio: false },
-  { source: "Don't You Forget About Me", quote: "Won't you come see about me?", hasAudio: false },
-  { source: "Eye of the Tiger", quote: "Rising up, back on the street", hasAudio: false },
-  { source: "Never Gonna Give You Up", quote: "Never gonna give you up, never gonna let you down", hasAudio: false },
+  { source: "Optimus Prime", quote: "Bumblebee is a brave soldier. This is what he would want.", audioKey: "audio1" },
+  { source: "Bumblebee", quote: "Hurry, it's gonna blow!", audioKey: "audio2" },
+  { source: "Bumblebee", quote: "I am Bumblebee, your oldest friend.", audioKey: "audio3" },
 ];
 
 const ALLIES = [
@@ -699,22 +699,33 @@ const MissionLogSection = () => (
 
 // Voice Comms Section with Audio
 const VoiceCommsSection = () => {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const audioRef = useRef(null);
+  const [playingIndex, setPlayingIndex] = useState(null);
+  const audioRefs = useRef({});
 
-  const toggleAudio = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-      } else {
-        audioRef.current.play();
+  const toggleAudio = (index, audioKey) => {
+    // Pause any currently playing audio
+    if (playingIndex !== null && playingIndex !== index) {
+      const prevAudio = audioRefs.current[playingIndex];
+      if (prevAudio) {
+        prevAudio.pause();
+        prevAudio.currentTime = 0;
       }
-      setIsPlaying(!isPlaying);
+    }
+
+    const audio = audioRefs.current[index];
+    if (audio) {
+      if (playingIndex === index) {
+        audio.pause();
+        setPlayingIndex(null);
+      } else {
+        audio.play();
+        setPlayingIndex(index);
+      }
     }
   };
 
-  const handleAudioEnd = () => {
-    setIsPlaying(false);
+  const handleAudioEnd = (index) => {
+    setPlayingIndex(null);
   };
 
   return (
@@ -725,45 +736,46 @@ const VoiceCommsSection = () => {
             Voice Communications
           </h2>
           <p className="text-center text-[#8a8a93] text-xs tracking-wider mb-12">
-            // Audio fragments recovered from radio frequencies
+            // Audio transmissions recovered from Autobot frequencies
           </p>
         </AnimatedSection>
-
-        {/* Hidden audio element */}
-        <audio ref={audioRef} src={ASSETS.bumblebeeAudio} onEnded={handleAudioEnd} />
 
         <motion.div
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto"
         >
           {VOICE_QUOTES.map((quote, index) => (
             <motion.div key={index} variants={fadeInUp}>
-              <div className={`data-card clip-chamfer p-6 card-glow quote-card h-full ${quote.hasAudio ? 'border-2 border-[#FFD700]/50' : ''}`}>
-                <div className="flex items-start gap-3">
-                  {quote.hasAudio ? (
-                    <button
-                      onClick={toggleAudio}
-                      className="w-10 h-10 flex items-center justify-center bg-[#FFD700] text-[#0a0a0f] clip-chamfer-sm hover:bg-[#F5C500] transition-all flex-shrink-0"
-                      data-testid="audio-play-btn"
-                    >
-                      {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-                    </button>
-                  ) : (
-                    <Radio className="w-5 h-5 text-[#FFD700] flex-shrink-0 mt-1" />
-                  )}
+              <div className="data-card clip-chamfer p-6 card-glow quote-card h-full border-2 border-[#FFD700]/50">
+                {/* Hidden audio element */}
+                <audio 
+                  ref={el => audioRefs.current[index] = el} 
+                  src={ASSETS[quote.audioKey]} 
+                  onEnded={() => handleAudioEnd(index)} 
+                />
+                <div className="flex items-start gap-4">
+                  <button
+                    onClick={() => toggleAudio(index, quote.audioKey)}
+                    className={`w-12 h-12 flex items-center justify-center clip-chamfer-sm transition-all flex-shrink-0 ${
+                      playingIndex === index 
+                        ? 'bg-[#F5C500] text-[#0a0a0f]' 
+                        : 'bg-[#FFD700] text-[#0a0a0f] hover:bg-[#F5C500]'
+                    }`}
+                    data-testid={`audio-play-btn-${index}`}
+                  >
+                    {playingIndex === index ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                  </button>
                   <div>
-                    <p className="text-[#e0e0e0] italic mb-3">"{quote.quote}"</p>
-                    <p className="text-xs text-[#FFD700] tracking-wider">
+                    <p className="text-[#e0e0e0] italic mb-3 text-lg">"{quote.quote}"</p>
+                    <p className="text-sm text-[#FFD700] tracking-wider font-bold">
                       — {quote.source}
                     </p>
-                    {quote.hasAudio && (
-                      <p className="text-xs text-[#8a8a93] mt-2 tracking-wider">
-                        // Click to play audio transmission
-                      </p>
-                    )}
+                    <p className="text-xs text-[#8a8a93] mt-2 tracking-wider">
+                      // Click to play transmission
+                    </p>
                   </div>
                 </div>
               </div>
