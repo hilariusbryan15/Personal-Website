@@ -11,7 +11,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Shield, Zap, Target, Radio, ChevronRight } from "lucide-react";
+import { Shield, Zap, Target, Radio, ChevronRight, ShoppingCart, Play, Pause } from "lucide-react";
 
 // Asset URLs
 const ASSETS = {
@@ -25,6 +25,8 @@ const ASSETS = {
   showcase1: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/3f5l87fu_WhatsApp%20Image%202026-04-17%20at%2010.41.42%20%281%29.jpeg",
   showcase2: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/ozv4sbu8_WhatsApp%20Image%202026-04-17%20at%2010.41.42.jpeg",
   showcase3: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/ce3rnkxs_WhatsApp%20Image%202026-04-17%20at%2010.41.43.jpeg",
+  // Audio
+  bumblebeeAudio: "https://customer-assets.emergentagent.com/job_transformer-vault/artifacts/55h0h36i_bumblebee-is-a-brave-soldier-this-is-what-he-would-want.mp3",
 };
 
 // Product Showcase Data
@@ -106,11 +108,11 @@ const MISSION_LOG = [
 ];
 
 const VOICE_QUOTES = [
-  { source: "The Touch - Stan Bush", quote: "You got the touch! You got the power!" },
-  { source: "Don't You Forget About Me", quote: "Won't you come see about me?" },
-  { source: "Take On Me - a-ha", quote: "I'll be gone in a day or two..." },
-  { source: "Eye of the Tiger", quote: "Rising up, back on the street" },
-  { source: "Never Gonna Give You Up", quote: "Never gonna give you up, never gonna let you down" },
+  { source: "Optimus Prime", quote: "Bumblebee is a brave soldier. This is what he would want.", hasAudio: true },
+  { source: "The Touch - Stan Bush", quote: "You got the touch! You got the power!", hasAudio: false },
+  { source: "Don't You Forget About Me", quote: "Won't you come see about me?", hasAudio: false },
+  { source: "Eye of the Tiger", quote: "Rising up, back on the street", hasAudio: false },
+  { source: "Never Gonna Give You Up", quote: "Never gonna give you up, never gonna let you down", hasAudio: false },
 ];
 
 const ALLIES = [
@@ -631,6 +633,25 @@ const ProductShowcaseSection = () => (
           </motion.div>
         ))}
       </motion.div>
+
+      {/* Purchase CTA */}
+      <AnimatedSection>
+        <div className="mt-12 text-center">
+          <a
+            href="https://www.lego.com/en-us/product/transformers-bumblebee-10338"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-3 px-8 py-4 bg-[#FFD700] text-[#0a0a0f] font-bold uppercase tracking-wider text-sm clip-chamfer pulse-glow hover:bg-[#F5C500] transition-all"
+            data-testid="purchase-cta-btn"
+          >
+            <ShoppingCart className="w-5 h-5" />
+            Acquire Unit - Official LEGO Store
+          </a>
+          <p className="mt-4 text-xs text-[#8a8a93] tracking-wider">
+            // Authorized Cybertronian merchandise outlet
+          </p>
+        </div>
+      </AnimatedSection>
     </div>
   </section>
 );
@@ -676,45 +697,83 @@ const MissionLogSection = () => (
   </section>
 );
 
-// Voice Comms Section
-const VoiceCommsSection = () => (
-  <section className="py-20 bg-[#0a0a0f] retro-grid" data-testid="voice-comms-section">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <AnimatedSection>
-        <h2 className="text-3xl font-bold uppercase text-[#FFD700] text-center mb-4">
-          Voice Communications
-        </h2>
-        <p className="text-center text-[#8a8a93] text-xs tracking-wider mb-12">
-          // Audio fragments recovered from radio frequencies
-        </p>
-      </AnimatedSection>
+// Voice Comms Section with Audio
+const VoiceCommsSection = () => {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef(null);
 
-      <motion.div
-        variants={staggerContainer}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-      >
-        {VOICE_QUOTES.map((quote, index) => (
-          <motion.div key={index} variants={fadeInUp}>
-            <div className="data-card clip-chamfer p-6 card-glow quote-card h-full">
-              <div className="flex items-start gap-3">
-                <Radio className="w-5 h-5 text-[#FFD700] flex-shrink-0 mt-1" />
-                <div>
-                  <p className="text-[#e0e0e0] italic mb-3">"{quote.quote}"</p>
-                  <p className="text-xs text-[#FFD700] tracking-wider">
-                    — {quote.source}
-                  </p>
+  const toggleAudio = () => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const handleAudioEnd = () => {
+    setIsPlaying(false);
+  };
+
+  return (
+    <section className="py-20 bg-[#0a0a0f] retro-grid" data-testid="voice-comms-section">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <AnimatedSection>
+          <h2 className="text-3xl font-bold uppercase text-[#FFD700] text-center mb-4">
+            Voice Communications
+          </h2>
+          <p className="text-center text-[#8a8a93] text-xs tracking-wider mb-12">
+            // Audio fragments recovered from radio frequencies
+          </p>
+        </AnimatedSection>
+
+        {/* Hidden audio element */}
+        <audio ref={audioRef} src={ASSETS.bumblebeeAudio} onEnded={handleAudioEnd} />
+
+        <motion.div
+          variants={staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
+          {VOICE_QUOTES.map((quote, index) => (
+            <motion.div key={index} variants={fadeInUp}>
+              <div className={`data-card clip-chamfer p-6 card-glow quote-card h-full ${quote.hasAudio ? 'border-2 border-[#FFD700]/50' : ''}`}>
+                <div className="flex items-start gap-3">
+                  {quote.hasAudio ? (
+                    <button
+                      onClick={toggleAudio}
+                      className="w-10 h-10 flex items-center justify-center bg-[#FFD700] text-[#0a0a0f] clip-chamfer-sm hover:bg-[#F5C500] transition-all flex-shrink-0"
+                      data-testid="audio-play-btn"
+                    >
+                      {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                    </button>
+                  ) : (
+                    <Radio className="w-5 h-5 text-[#FFD700] flex-shrink-0 mt-1" />
+                  )}
+                  <div>
+                    <p className="text-[#e0e0e0] italic mb-3">"{quote.quote}"</p>
+                    <p className="text-xs text-[#FFD700] tracking-wider">
+                      — {quote.source}
+                    </p>
+                    {quote.hasAudio && (
+                      <p className="text-xs text-[#8a8a93] mt-2 tracking-wider">
+                        // Click to play audio transmission
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          </motion.div>
-        ))}
-      </motion.div>
-    </div>
-  </section>
-);
+            </motion.div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
 
 // Footer
 const Footer = () => (
